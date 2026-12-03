@@ -3,41 +3,41 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#115d3d">
-  <title>Iepazisimies? | Mentor Latvia</title>
+  <meta name="theme-color" content="#00b469">
+  <title>Iepazīsimies? | Mentor Latvia</title>
   <style>
-    :root{color-scheme:light;--green:#126743;--ink:#16352b;--paper:#f5f8f4;--purple:#8460a8}
+    :root{color-scheme:light;--green:#00b469;--ink:#000000;--paper:#efeee6;--purple:#af74ff;--orange:#ffbc8c;--yellow:#ffff5c;--white:#ffffff}
     *{box-sizing:border-box}body{margin:0;min-height:100svh;background:var(--paper);font-family:Arial,Helvetica,sans-serif;color:var(--ink)}
     .shell{max-width:850px;margin:auto;padding:20px 20px 24px;min-height:100svh;display:flex;flex-direction:column;align-items:center}
-    header{width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:14px;border-bottom:1px solid #dce8df}
+    header{width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:14px;border-bottom:1px solid var(--green)}
     .brand{display:block;width:142px;height:auto;max-width:40%;mix-blend-mode:multiply}
-    .shuffle{background:#fff;border:1px solid #b9d6c5;color:var(--green);font-weight:700;border-radius:999px;padding:11px 17px;display:flex;gap:8px;align-items:center;white-space:nowrap}
-    button{font:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid #a98bce;outline-offset:4px}button:disabled{opacity:.4;cursor:default}
+    .shuffle{background:var(--purple);border:1px solid var(--ink);color:var(--ink);font-weight:700;border-radius:999px;padding:11px 17px;display:flex;gap:8px;align-items:center;white-space:nowrap}
+    button{font:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid var(--purple);outline-offset:4px}button:disabled{opacity:.4;cursor:default}
     h1{font-size:clamp(24px,4vw,34px);letter-spacing:-.045em;margin:20px 0 5px;text-align:center}
-    .intro{margin:0 0 17px;color:#50675b;text-align:center;font-size:15px}
-    .card{border:0;padding:0;background:none;display:block;position:relative;width:min(100%,350px,calc((100svh - 280px)*.704));aspect-ratio:629/893;min-width:195px;perspective:1000px;border-radius:20px;box-shadow:0 12px 30px #193c292b;overflow:hidden;transition:transform .2s ease}
+    .intro{margin:0 0 17px;color:var(--ink);text-align:center;font-size:15px}
+    .card{border:0;padding:0;background:none;display:block;position:relative;width:min(100%,350px,calc((100svh - 280px)*.704));aspect-ratio:629/893;min-width:195px;perspective:1000px;border-radius:20px;box-shadow:0 12px 30px rgba(0,0,0,.15);overflow:hidden;transition:transform .2s ease}
     .card img{width:100%;height:100%;display:block;object-fit:contain}
     .card.changed{animation:appear .23s ease-out}@keyframes appear{from{opacity:.25;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-    .count{color:#526a5b;font-size:14px;font-weight:700;letter-spacing:.025em;margin:14px 0 9px}
-    .progress{width:min(350px,100%);height:5px;background:#dce7df;border-radius:999px;overflow:hidden;margin-bottom:16px}
-    .progress span{display:block;height:100%;background:#338d5f;border-radius:999px;transition:width .25s}
-    nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(430px,100%)}nav button{border-radius:12px;padding:15px 12px;font-weight:700;border:1px solid #b9d6c5;background:white;color:var(--green);min-height:52px}
-    nav .next{background:var(--green);color:white;border-color:var(--green)}nav button:not(:disabled):hover,.shuffle:hover{filter:brightness(.96)}
-    footer{margin-top:auto;padding-top:20px;text-align:center;font-size:13px;color:#6b7d71}
+    .count{color:var(--ink);font-size:14px;font-weight:700;letter-spacing:.025em;margin:14px 0 9px}
+    .progress{width:min(350px,100%);height:5px;background:var(--orange);border-radius:999px;overflow:hidden;margin-bottom:16px}
+    .progress span{display:block;height:100%;background:var(--green);border-radius:999px;transition:width .25s}
+    nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(430px,100%)}nav button{border-radius:12px;padding:15px 12px;font-weight:700;border:1px solid var(--ink);background:var(--white);color:var(--ink);min-height:52px}
+    nav .next{background:var(--green);color:var(--ink);border-color:var(--green)}nav button:not(:disabled):hover,.shuffle:hover{background:var(--yellow);color:var(--ink);border-color:var(--ink)}
+    footer{margin-top:auto;padding-top:20px;text-align:center;font-size:13px;color:var(--ink)}
     @media(max-height:680px){.shell{padding-top:12px}h1{margin-top:11px}.intro{margin-bottom:10px}footer{padding-top:11px}.card{width:min(100%,350px,calc((100svh - 240px)*.704))}}
     @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
   </style>
 </head>
 <body>
 <main class="shell">
-  <header><img class="brand" src="mentor_logotype_green.jpg" alt="Mentor Latvia"><button class="shuffle" id="shuffle"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h3c4 0 8 12 12 12h3M18 15l3 3-3 3M3 18h3c4 0 8-12 12-12h3M18 3l3 3-3 3"/></svg>Sajaukt kartis</button></header>
-  <h1>Iepazisimies?</h1>
-  <p class="intro">Atklaj jautajumu un iepazistiet viens otru!</p>
-  <div id="card" class="card"><img id="cardImage" alt="Sarunu karts"></div>
+  <header><img class="brand" src="mentor_logotype_green.jpg" alt="Mentor Latvia"><button class="shuffle" id="shuffle"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h3c4 0 8 12 12 12h3M18 15l3 3-3 3M3 18h3c4 0 8-12 12-12h3M18 3l3 3-3 3"/></svg>Sajaukt kārtis</button></header>
+  <h1>Iepazīsimies?</h1>
+  <p class="intro">Atklājiet jautājumu un iepazīstiet viens otru!</p>
+  <div id="card" class="card"><img id="cardImage" alt="Sarunu kārts"></div>
   <div class="count" id="counter" aria-live="polite"></div>
   <div class="progress" aria-hidden="true"><span id="bar"></span></div>
-  <nav aria-label="Karsu parslegsana"><button id="previous">Iepriekseja</button><button id="next" class="next">Nakama karts</button></nav>
-  <footer>50 jautajumu kartis � Mentor Latvia</footer>
+  <nav aria-label="Kāršu pārslēgšana"><button id="previous">Iepriekšējā</button><button id="next" class="next">Nākamā kārts</button></nav>
+  <footer>50 jautājumu kārtis · Mentor Latvia</footer>
 </main>
 <script>
 const total=51, instruction=50, $=id=>document.getElementById(id);
@@ -45,8 +45,8 @@ let deck=[instruction,...Array.from({length:total-1},(_,i)=>i)], position=0;
 const url=i=>'cards/card-'+String(i*2+1).padStart(3,'0')+'.jpg';
 function render(animate=false){
   $('cardImage').src=url(deck[position]);
-  $('cardImage').alt=position===0?'Speles instrukcija':'Jautajuma karts '+(deck[position]+1);
-  $('counter').textContent=position===0?'Speles instrukcija':position+' / 50';
+  $('cardImage').alt=position===0?'Spēles instrukcija':'Jautājuma kārts '+(deck[position]+1);
+  $('counter').textContent=position===0?'Spēles instrukcija':position+' / 50';
   $('bar').style.width=(position/(total-1)*100)+'%';
   $('previous').disabled=position===0;
   $('next').disabled=position===total-1;
