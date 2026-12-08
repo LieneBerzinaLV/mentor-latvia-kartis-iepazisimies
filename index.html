@@ -26,6 +26,61 @@
     footer{margin-top:auto;padding-top:20px;text-align:center;font-size:13px;color:var(--ink)}
     @media(max-height:680px){.shell{padding-top:12px}h1{margin-top:11px}.intro{margin-bottom:10px}footer{padding-top:11px}.card{width:min(100%,350px,calc((100svh - 240px)*.704))}}
     @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+    .card [hidden]{display:none}
+    .count:empty{margin:0 0 12px}
+    .card--instruction{
+      width:min(100%,560px);
+      aspect-ratio:auto;
+      background:var(--purple);
+    }
+    .instruction{
+      --instruction-yellow:#f6f28a;
+      container-type:inline-size;
+      padding:clamp(16px,4vw,24px);
+      font-size:clamp(14px,2.7vw,16px);
+      line-height:1.4;
+    }
+    .instruction h2{margin:0 0 16px;font-size:1.55em;line-height:1.1}
+    .instruction p{margin:0}
+    .instruction-intro{
+      display:grid;
+      grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);
+      align-items:center;
+      gap:12px;
+    }
+    .instruction-circle{
+      display:grid;
+      place-items:center;
+      min-height:28em;
+      min-height:clamp(290px,62cqi,340px);
+      border-radius:50%;
+      padding:12% 13%;
+      background:var(--instruction-yellow);
+      text-align:center;
+      font-size:clamp(12.5px,3cqi,14px);
+      font-weight:400;
+      line-height:1.35;
+    }
+    .instruction-context{
+      padding:28px 14px 18px;
+      border-radius:64px 64px 0 0;
+      background:var(--green);
+    }
+    .instruction-details{margin:20px 0 0}
+    .instruction-details dt{font-weight:700}
+    .instruction-details dd{margin:2px 0 12px}
+    .instruction-details dd:last-child{margin-bottom:0}
+    @container (max-width:430px){
+      .instruction-intro{grid-template-columns:1fr}
+      .instruction-circle{
+        justify-self:center;
+        width:min(100%,340px);
+        aspect-ratio:1;
+        min-height:auto;
+      }
+      .instruction-context{padding:16px;border-radius:20px 20px 0 0}
+    }
   </style>
 </head>
 <body>
@@ -33,7 +88,26 @@
   <header><img class="brand" src="mentor_logotype_green.jpg" alt="Mentor Latvia"><button class="shuffle" id="shuffle"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h3c4 0 8 12 12 12h3M18 15l3 3-3 3M3 18h3c4 0 8-12 12-12h3M18 3l3 3-3 3"/></svg>Sajaukt kārtis</button></header>
   <h1>Iepazīsimies?</h1>
   <p class="intro">Atklājiet jautājumu un iepazīstiet viens otru!</p>
-  <div id="card" class="card"><img id="cardImage" alt="Sarunu kārts"></div>
+  <div id="card" class="card card--instruction">
+    <article id="instructionCard" class="instruction" aria-labelledby="instructionTitle">
+      <h2 id="instructionTitle">Spēles instrukcija</h2>
+      <div class="instruction-intro">
+        <p class="instruction-circle"><span>Spēle “Iepazīsimies?” ir lielisks veids, kā uzsākt sarunu, iepazīt citam citu labāk un pavadīt laiku interesantā un neformālā gaisotnē. Spēles būtība ir vienkārša – katrs spēlētājs pēc kārtas izvelk kārti ar jautājumu, un visi dalībnieki sniedz uz to savu atbildi. Tas veicina atklātu sarunu, palīdz uzzināt vairāk par draugiem, ģimeni vai kolēģiem un rosina diskusijas par dažādiem dzīves aspektiem.</span></p>
+        <p class="instruction-context">Jautājumi ir izveidoti tā, lai radītu gan izklaidējošus, gan dziļākus sarunu tematus, sākot no mīļākajiem hobijiem un bērnības atmiņām un beidzot ar sapņiem par nākotni un dzīves mērķiem. Spēle ir piemērota dažādām vecuma grupām un var kļūt par lielisku aktivitāti jebkurā pasākumā vai draugu pulkā.</p>
+      </div>
+      <dl class="instruction-details">
+        <dt>Spēlētāju skaits</dt>
+        <dd>2 un vairāk</dd>
+        <dt>Mērķis</dt>
+        <dd>Veicināt atvērtu un draudzīgu komunikāciju, palīdzot spēlētājiem labāk iepazīt citam citu caur jautājumiem par personīgajām interesēm, pieredzi un uzskatiem. Spēle stiprina saikni starp spēlētājiem un rada iespēju atklāt jaunas lietas par sevi un citiem.</dd>
+        <dt>Spēles ilgums</dt>
+        <dd>20–40 minūtes (atkarībā no dalībnieku skaita un diskusijas apjoma)</dd>
+        <dt>Komplektā ietilpst</dt>
+        <dd>50 kārtis ar dažādiem jautājumiem.</dd>
+      </dl>
+    </article>
+    <img id="cardImage" alt="Sarunu kārts" hidden>
+  </div>
   <div class="count" id="counter" aria-live="polite"></div>
   <div class="progress" aria-hidden="true"><span id="bar"></span></div>
   <nav aria-label="Kāršu pārslēgšana"><button id="previous">Iepriekšējā</button><button id="next" class="next">Nākamā kārts</button></nav>
@@ -44,9 +118,15 @@ const total=51, instruction=50, $=id=>document.getElementById(id);
 let deck=[instruction,...Array.from({length:total-1},(_,i)=>i)], position=0;
 const url=i=>'cards/card-'+String(i*2+1).padStart(3,'0')+'.jpg';
 function render(animate=false){
-  $('cardImage').src=url(deck[position]);
-  $('cardImage').alt=position===0?'Spēles instrukcija':'Jautājuma kārts '+(deck[position]+1);
-  $('counter').textContent=position===0?'Spēles instrukcija':position+' / 50';
+  const showInstructions = position === 0;
+  $('card').classList.toggle('card--instruction', showInstructions);
+  $('instructionCard').hidden = !showInstructions;
+  $('cardImage').hidden = showInstructions;
+  if (!showInstructions) {
+    $('cardImage').src = url(deck[position]);
+    $('cardImage').alt = 'Jautājuma kārts ' + (deck[position] + 1);
+  }
+  $('counter').textContent = showInstructions ? '' : position + ' / 50';
   $('bar').style.width=(position/(total-1)*100)+'%';
   $('previous').disabled=position===0;
   $('next').disabled=position===total-1;
