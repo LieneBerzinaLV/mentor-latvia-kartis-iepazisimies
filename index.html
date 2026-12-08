@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#00b469">
   <title>Iepazīsimies? | Mentor Latvia</title>
   <style>
-    :root{color-scheme:light;--green:#00b469;--ink:#000000;--paper:#efeee6;--purple:#af74ff;--orange:#ffbc8c;--yellow:#ffff5c;--white:#ffffff}
+    :root{color-scheme:light;--green:#00b469;--ink:#000000;--paper:#efeee6;--purple:#af74ff;--orange:#ffbc8c;--yellow:#ffff5c;--card-yellow:#f6f28a;--white:#ffffff}
     *{box-sizing:border-box}body{margin:0;min-height:100svh;background:var(--paper);font-family:Arial,Helvetica,sans-serif;color:var(--ink)}
     .shell{max-width:850px;margin:auto;padding:20px 20px 24px;min-height:100svh;display:flex;flex-direction:column;align-items:center}
     header{width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:14px;border-bottom:1px solid var(--green)}
@@ -16,7 +16,7 @@
     h1{font-size:clamp(24px,4vw,34px);letter-spacing:-.045em;margin:20px 0 5px;text-align:center}
     .intro{margin:0 0 17px;color:var(--ink);text-align:center;font-size:15px}
     .card{border:0;padding:0;background:none;display:block;position:relative;width:min(100%,350px,calc((100svh - 280px)*.704));aspect-ratio:629/893;min-width:195px;perspective:1000px;border-radius:20px;box-shadow:0 12px 30px rgba(0,0,0,.15);overflow:hidden;transition:transform .2s ease}
-    .card img{width:100%;height:100%;display:block;object-fit:contain}
+    .card :is(img,canvas){width:100%;height:100%;display:block;object-fit:contain}
     .card.changed{animation:appear .23s ease-out}@keyframes appear{from{opacity:.25;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
     .count{color:var(--ink);font-size:14px;font-weight:700;letter-spacing:.025em;margin:14px 0 9px}
     .progress{width:min(350px,100%);height:5px;background:var(--orange);border-radius:999px;overflow:hidden;margin-bottom:16px}
@@ -35,7 +35,6 @@
       background:var(--purple);
     }
     .instruction{
-      --instruction-yellow:#f6f28a;
       container-type:inline-size;
       padding:clamp(16px,4vw,24px);
       font-size:clamp(14px,2.7vw,16px);
@@ -56,7 +55,7 @@
       min-height:clamp(290px,62cqi,340px);
       border-radius:50%;
       padding:12% 13%;
-      background:var(--instruction-yellow);
+      background:var(--card-yellow);
       text-align:center;
       font-size:clamp(12.5px,3cqi,14px);
       font-weight:400;
@@ -107,6 +106,7 @@
       </dl>
     </article>
     <img id="cardImage" alt="Sarunu kārts" hidden>
+    <canvas id="cardCanvas" role="img" aria-label="Sarunu kārts" hidden></canvas>
   </div>
   <div class="count" id="counter" aria-live="polite"></div>
   <div class="progress" aria-hidden="true"><span id="bar"></span></div>
@@ -117,14 +117,59 @@
 const total=51, instruction=50, $=id=>document.getElementById(id);
 let deck=[instruction,...Array.from({length:total-1},(_,i)=>i)], position=0;
 const url=i=>'cards/card-'+String(i*2+1).padStart(3,'0')+'.jpg';
+const cardImage = $('cardImage');
+const cardCanvas = $('cardCanvas');
+const cardContext = cardCanvas.getContext('2d', { willReadFrequently: true });
+const cardYellow = getComputedStyle(document.documentElement).getPropertyValue('--card-yellow').trim();
+const targetYellow = cardYellow.slice(1).match(/../g).map(channel => parseInt(channel, 16));
+const sourceYellow = [245, 244, 94];
+
+function recolorCard() {
+  if (!cardContext || cardImage.hidden || !cardImage.naturalWidth) return;
+
+  try {
+    cardCanvas.width = cardImage.naturalWidth;
+    cardCanvas.height = cardImage.naturalHeight;
+    cardContext.drawImage(cardImage, 0, 0);
+
+    const imageData = cardContext.getImageData(0, 0, cardCanvas.width, cardCanvas.height);
+    const pixels = imageData.data;
+    for (let index = 0; index < pixels.length; index += 4) {
+      const red = pixels[index];
+      const green = pixels[index + 1];
+      const blue = pixels[index + 2];
+      const yellowChroma = Math.min(red, green) - blue;
+      const redGreenDifference = Math.abs(red - green);
+      // Fade the adjustment at JPEG edges to preserve nearby colors and lettering.
+      const strength = Math.min(1, (yellowChroma - 25) / 95, (42 - redGreenDifference) / 24);
+      if (strength <= 0) continue;
+
+      for (let channel = 0; channel < 3; channel++) {
+        pixels[index + channel] += (targetYellow[channel] - sourceYellow[channel]) * strength;
+      }
+    }
+
+    cardContext.putImageData(imageData, 0, 0);
+    cardCanvas.setAttribute('aria-label', cardImage.alt);
+    cardCanvas.hidden = false;
+    cardImage.hidden = true;
+  } catch {
+    // The original image remains visible if the browser cannot process its pixels.
+  }
+}
+
+cardImage.addEventListener('load', recolorCard);
+
 function render(animate=false){
   const showInstructions = position === 0;
   $('card').classList.toggle('card--instruction', showInstructions);
   $('instructionCard').hidden = !showInstructions;
-  $('cardImage').hidden = showInstructions;
+  cardCanvas.hidden = true;
+  cardImage.hidden = showInstructions;
   if (!showInstructions) {
-    $('cardImage').src = url(deck[position]);
-    $('cardImage').alt = 'Jautājuma kārts ' + (deck[position] + 1);
+    cardImage.alt = 'Jautājuma kārts ' + (deck[position] + 1);
+    cardImage.src = url(deck[position]);
+    if (cardImage.complete) recolorCard();
   }
   $('counter').textContent = showInstructions ? '' : position + ' / 50';
   $('bar').style.width=(position/(total-1)*100)+'%';
