@@ -37,7 +37,14 @@
       color:var(--ink);
     }
     .instruction-button:hover{background:var(--yellow)}
-    #openInstructions{margin-bottom:12px}
+    .header-actions{display:flex;align-items:center;gap:8px}
+    .header-actions button{min-height:44px;justify-content:center;text-align:center}
+    @media(max-width:500px){
+      header{flex-direction:column;align-items:flex-start;gap:10px}
+      .header-actions{width:100%}
+      .header-actions button{flex:1;padding:8px;font-size:14px;white-space:normal}
+      .shuffle svg{flex-shrink:0}
+    }
     .instruction-dialog{
       width:min(calc(100% - 24px),560px);
       max-height:calc(100% - 24px);
@@ -103,10 +110,15 @@
 </head>
 <body>
 <main class="shell">
-  <header><img class="brand" src="mentor_logotype_green.jpg" alt="Mentor Latvia"><button class="shuffle" id="shuffle"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h3c4 0 8 12 12 12h3M18 15l3 3-3 3M3 18h3c4 0 8-12 12-12h3M18 3l3 3-3 3"/></svg>Sajaukt kārtis</button></header>
+  <header>
+    <img class="brand" src="mentor_logotype_green.jpg" alt="Mentor Latvia">
+    <div class="header-actions">
+    <button type="button" class="instruction-button" id="openInstructions" aria-haspopup="dialog">Spēles instrukcija</button>
+    <button class="shuffle" id="shuffle"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h3c4 0 8 12 12 12h3M18 15l3 3-3 3M3 18h3c4 0 8-12 12-12h3M18 3l3 3-3 3"/></svg>Sajaukt kārtis</button>
+    </div>
+  </header>
   <h1>Iepazīsimies?</h1>
   <p class="intro">Atklājiet jautājumu un iepazīstiet viens otru!</p>
-  <button type="button" class="instruction-button" id="openInstructions" aria-haspopup="dialog">Spēles instrukcija</button>
   <dialog id="instructions" class="instruction-dialog" aria-labelledby="instructionTitle">
     <article id="instructionCard" class="instruction" aria-labelledby="instructionTitle">
       <h2 id="instructionTitle">Spēles instrukcija</h2>
