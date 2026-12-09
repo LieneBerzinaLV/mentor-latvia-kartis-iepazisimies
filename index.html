@@ -15,7 +15,7 @@
     button{font:inherit;font-weight:400;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid var(--purple);outline-offset:4px}button:disabled{opacity:.4;cursor:default}
     h1{font-size:clamp(24px,4vw,34px);font-weight:400;letter-spacing:-.045em;margin:20px 0 5px;text-align:center}
     .intro{margin:0 0 17px;color:var(--ink);text-align:center;font-size:15px}
-    .card{border:0;padding:0;background:none;display:block;position:relative;width:min(100%,350px,calc((100svh - 280px)*.704));aspect-ratio:629/893;min-width:195px;perspective:1000px;border-radius:20px;box-shadow:0 12px 30px rgba(0,0,0,.15);overflow:hidden;transition:transform .2s ease}
+    .card{border:0;padding:0;background:none;display:block;position:relative;width:min(100%,350px,calc((100svh - 330px)*.704));aspect-ratio:629/893;min-width:195px;perspective:1000px;border-radius:20px;box-shadow:0 12px 30px rgba(0,0,0,.15);overflow:hidden;transition:transform .2s ease}
     .card :is(img,canvas){width:100%;height:100%;display:block;object-fit:contain}
     .card.changed{animation:appear .23s ease-out}@keyframes appear{from{opacity:.25;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
     .count{color:var(--ink);font-size:14px;font-weight:700;letter-spacing:.025em;margin:14px 0 9px}
@@ -24,15 +24,34 @@
     nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(430px,100%)}nav button{border-radius:12px;padding:15px 12px;border:1px solid var(--ink);background:var(--white);color:var(--ink);min-height:52px}
     nav .next{background:var(--green);color:var(--ink);border-color:var(--green)}nav button:not(:disabled):hover,.shuffle:hover{background:var(--yellow);color:var(--ink);border-color:var(--ink)}
     footer{margin-top:auto;padding-top:20px;text-align:center;font-size:13px;color:var(--ink)}
-    @media(max-height:680px){.shell{padding-top:12px}h1{margin-top:11px}.intro{margin-bottom:10px}footer{padding-top:11px}.card{width:min(100%,350px,calc((100svh - 240px)*.704))}}
+    @media(max-height:680px){.shell{padding-top:12px}h1{margin-top:11px}.intro{margin-bottom:10px}footer{padding-top:11px}.card{width:min(100%,350px,calc((100svh - 290px)*.704))}}
     @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
     .card [hidden]{display:none}
-    .count:empty{margin:0 0 12px}
-    .card--instruction{
-      width:min(100%,560px);
-      aspect-ratio:auto;
+    .instruction-button{
+      min-height:44px;
+      padding:8px 16px;
+      border:1px solid var(--ink);
+      border-radius:999px;
+      background:var(--white);
+      color:var(--ink);
+    }
+    .instruction-button:hover{background:var(--yellow)}
+    #openInstructions{margin-bottom:12px}
+    .instruction-dialog{
+      width:min(calc(100% - 24px),560px);
+      max-height:calc(100% - 24px);
+      padding:0;
+      border:0;
+      border-radius:20px;
       background:var(--purple);
+      color:var(--ink);
+    }
+    .instruction-dialog::backdrop{background:rgba(0,0,0,.52)}
+    .instruction-actions{
+      display:flex;
+      justify-content:flex-end;
+      padding:0 clamp(16px,4vw,24px) clamp(16px,4vw,24px);
     }
     .instruction{
       container-type:inline-size;
@@ -87,7 +106,8 @@
   <header><img class="brand" src="mentor_logotype_green.jpg" alt="Mentor Latvia"><button class="shuffle" id="shuffle"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h3c4 0 8 12 12 12h3M18 15l3 3-3 3M3 18h3c4 0 8-12 12-12h3M18 3l3 3-3 3"/></svg>Sajaukt kārtis</button></header>
   <h1>Iepazīsimies?</h1>
   <p class="intro">Atklājiet jautājumu un iepazīstiet viens otru!</p>
-  <div id="card" class="card card--instruction">
+  <button type="button" class="instruction-button" id="openInstructions" aria-haspopup="dialog">Spēles instrukcija</button>
+  <dialog id="instructions" class="instruction-dialog" aria-labelledby="instructionTitle">
     <article id="instructionCard" class="instruction" aria-labelledby="instructionTitle">
       <h2 id="instructionTitle">Spēles instrukcija</h2>
       <div class="instruction-intro">
@@ -105,6 +125,11 @@
         <dd>50 kārtis ar dažādiem jautājumiem.</dd>
       </dl>
     </article>
+    <form method="dialog" class="instruction-actions">
+      <button type="submit" class="instruction-button" autofocus>Aizvērt</button>
+    </form>
+  </dialog>
+  <div id="card" class="card">
     <img id="cardImage" alt="Sarunu kārts" hidden>
     <canvas id="cardCanvas" role="img" aria-label="Sarunu kārts" hidden></canvas>
   </div>
@@ -114,8 +139,10 @@
   <footer>50 jautājumu kārtis · Mentor Latvia</footer>
 </main>
 <script>
-const total=51, instruction=50, $=id=>document.getElementById(id);
-let deck=[instruction,...Array.from({length:total-1},(_,i)=>i)], position=0;
+const total = 50;
+const $ = id => document.getElementById(id);
+const deck = Array.from({length:total}, (_, index) => index);
+let position = 0;
 const url=i=>'cards/card-'+String(i*2+1).padStart(3,'0')+'.jpg';
 const cardImage = $('cardImage');
 const cardCanvas = $('cardCanvas');
@@ -160,28 +187,54 @@ function recolorCard() {
 
 cardImage.addEventListener('load', recolorCard);
 
-function render(animate=false){
-  const showInstructions = position === 0;
-  $('card').classList.toggle('card--instruction', showInstructions);
-  $('instructionCard').hidden = !showInstructions;
+function render(animate = false) {
   cardCanvas.hidden = true;
-  cardImage.hidden = showInstructions;
-  if (!showInstructions) {
-    cardImage.alt = 'Jautājuma kārts ' + (deck[position] + 1);
-    cardImage.src = url(deck[position]);
-    if (cardImage.complete) recolorCard();
+  cardImage.hidden = false;
+  cardImage.alt = 'Jautājuma kārts ' + (deck[position] + 1);
+  cardImage.src = url(deck[position]);
+  if (cardImage.complete) recolorCard();
+
+  $('counter').textContent = (position + 1) + ' / ' + total;
+  $('bar').style.width = (position + 1) / total * 100 + '%';
+  $('previous').disabled = position === 0;
+  $('next').disabled = position === total - 1;
+  if (animate) {
+    $('card').classList.remove('changed');
+    void $('card').offsetWidth;
+    $('card').classList.add('changed');
   }
-  $('counter').textContent = showInstructions ? '' : position + ' / 50';
-  $('bar').style.width=(position/(total-1)*100)+'%';
-  $('previous').disabled=position===0;
-  $('next').disabled=position===total-1;
-  if(animate){$('card').classList.remove('changed');void $('card').offsetWidth;$('card').classList.add('changed')}
-  if(position<total-1){const img=new Image();img.src=url(deck[position+1])}
+  if (position < total - 1) {
+    const nextImage = new Image();
+    nextImage.src = url(deck[position + 1]);
+  }
 }
-function shuffle(){for(let i=total-1;i>1;i--){const j=1+Math.floor(Math.random()*i);[deck[i],deck[j]]=[deck[j],deck[i]]}position=0;render(true)}
-function move(n){const p=position+n;if(p<0||p>=total)return;position=p;render(true)}
-$('shuffle').onclick=shuffle;$('previous').onclick=()=>move(-1);$('next').onclick=()=>move(1);
-document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1)});
+
+function shuffle() {
+  for (let index = total - 1; index > 0; index--) {
+    const target = Math.floor(Math.random() * (index + 1));
+    [deck[index], deck[target]] = [deck[target], deck[index]];
+  }
+  position = 0;
+  render(true);
+}
+
+function move(step) {
+  const nextPosition = position + step;
+  if (nextPosition < 0 || nextPosition >= total) return;
+  position = nextPosition;
+  render(true);
+}
+
+const instructions = $('instructions');
+$('openInstructions').onclick = () => instructions.showModal();
+$('shuffle').onclick = shuffle;
+$('previous').onclick = () => move(-1);
+$('next').onclick = () => move(1);
+document.addEventListener('keydown', event => {
+  if (instructions.open) return;
+  if (event.key === 'ArrowLeft') move(-1);
+  if (event.key === 'ArrowRight') move(1);
+});
 render();
 </script>
 </body>
