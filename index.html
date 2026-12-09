@@ -121,7 +121,7 @@
   <p class="intro">Atklājiet jautājumu un iepazīstiet viens otru!</p>
   <dialog id="instructions" class="instruction-dialog" aria-labelledby="instructionTitle">
     <article id="instructionCard" class="instruction" aria-labelledby="instructionTitle">
-      <h2 id="instructionTitle">Spēles instrukcija</h2>
+      <h2 id="instructionTitle" tabindex="-1" autofocus>Spēles instrukcija</h2>
       <div class="instruction-intro">
         <p class="instruction-circle"><span>Spēle “Iepazīsimies?” ir lielisks veids, kā uzsākt sarunu, iepazīt citam citu labāk un pavadīt laiku interesantā un neformālā gaisotnē. Spēles būtība ir vienkārša – katrs spēlētājs pēc kārtas izvelk kārti ar jautājumu, un visi dalībnieki sniedz uz to savu atbildi. Tas veicina atklātu sarunu, palīdz uzzināt vairāk par draugiem, ģimeni vai kolēģiem un rosina diskusijas par dažādiem dzīves aspektiem.</span></p>
         <p class="instruction-context">Jautājumi ir izveidoti tā, lai radītu gan izklaidējošus, gan dziļākus sarunu tematus, sākot no mīļākajiem hobijiem un bērnības atmiņām un beidzot ar sapņiem par nākotni un dzīves mērķiem. Spēle ir piemērota dažādām vecuma grupām un var kļūt par lielisku aktivitāti jebkurā pasākumā vai draugu pulkā.</p>
@@ -138,7 +138,7 @@
       </dl>
     </article>
     <form method="dialog" class="instruction-actions">
-      <button type="submit" class="instruction-button" autofocus>Aizvērt</button>
+      <button type="submit" class="instruction-button">Aizvērt</button>
     </form>
   </dialog>
   <div id="card" class="card">
@@ -238,7 +238,10 @@ function move(step) {
 }
 
 const instructions = $('instructions');
-$('openInstructions').onclick = () => instructions.showModal();
+$('openInstructions').onclick = () => {
+  instructions.showModal();
+  instructions.scrollTop = 0;
+};
 $('shuffle').onclick = shuffle;
 $('previous').onclick = () => move(-1);
 $('next').onclick = () => move(1);
